@@ -51,6 +51,44 @@ docker compose up --build
 | API (Swagger) | http://localhost:8000/docs |
 | MongoDB | localhost:27017 |
 
+## Simulador
+
+Grava uma leitura de cada sensor a cada 1,5 s (configurável entre 1 e 2 s), já com o
+nível de alerta calculado pelo `core`.
+
+| Regra | Como foi implementada |
+|---|---|
+| Variação suave | Random walk: a cada leitura o valor se aproxima de um alvo e recebe um ruído pequeno |
+| Status (S04) | Só transições válidas: OPERANDO ⇄ AGUARDANDO e OPERANDO → FALHA → MANUTENÇÃO → AGUARDANDO |
+| Correlação | Rotação → temperatura → pressão; rotação → vibração. FALHA e MANUTENÇÃO zeram a rotação |
+| Intertravamento | Barreira de segurança desligada impede a máquina de operar |
+| Superaquecimento | Temperatura acima de 850 °C aumenta a chance de FALHA |
+| Queda do banco | Registra o erro no log, continua gerando e reconecta sozinho |
+
+### Forçar cenários
+
+| Cenário | Efeito |
+|---|---|
+| `overheat` | Falha de refrigeração: a temperatura sobe até ~980 °C (crítico em ~30 s) |
+| `safety-breach` | Barreira de segurança desligada (alerta crítico) e máquina parada |
+
+Bash:
+
+```bash
+SCENARIO=overheat docker compose up -d simulator
+SCENARIO=overheat,safety-breach docker compose up -d simulator
+SCENARIO= docker compose up -d simulator   # volta ao normal
+```
+
+PowerShell:
+
+```powershell
+$env:SCENARIO="overheat"; docker compose up -d simulator
+$env:SCENARIO=""; docker compose up -d simulator   # volta ao normal
+```
+
+Fora do Docker: `python -m simulator --scenario overheat --scenario safety-breach`.
+
 ## Testes
 
 ```bash
@@ -59,6 +97,7 @@ python -m venv .venv
 pip install -e ./core -r api/requirements-dev.txt -r simulator/requirements-dev.txt
 pytest core
 cd api && pytest
+cd ../simulator && pytest
 ```
 
 ## Decisões
