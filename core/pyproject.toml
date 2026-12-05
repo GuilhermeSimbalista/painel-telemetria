@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "telemetry-core"
+version = "0.1.0"
+description = "Catálogo de sensores e regras de alerta compartilhados pelo simulador e pela API"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["telemetry_core*"]

@@ -1,0 +1,9 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "executionEnvironments": [
+    { "root": "api", "extraPaths": ["api"] },
+    { "root": "simulator", "extraPaths": ["simulator"] },
+    { "root": "core", "extraPaths": ["core"] }
+  ]
+}
