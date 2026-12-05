@@ -41,4 +41,5 @@ class ReadingStore:
     def _create_indexes(self) -> None:
         self.collection.create_index([("sensor_id", ASCENDING), ("timestamp", DESCENDING)])
         self.collection.create_index([("level", ASCENDING), ("timestamp", DESCENDING)])
+        self.collection.create_index([("timestamp", DESCENDING)])
         self.indexes_ready = True

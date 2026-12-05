@@ -31,6 +31,7 @@ frontend/    React (Vite + TypeScript): painel com componentes reutilizáveis
 |---|---|
 | `telemetry_core/sensors.py` | Quais sensores existem (id, nome, tipo, unidade, faixa) |
 | `telemetry_core/alerts.py` | Tabela `RULES` com as regras de alerta e a função `evaluate()` |
+| `telemetry_core/readings.py` | Formato do documento gravado no MongoDB (`make_reading()`) |
 
 O simulador e a API usam o mesmo pacote, e o frontend recebe o catálogo pela
 rota `GET /api/sensors`. Para criar uma regra nova basta adicionar uma linha em `RULES`.
@@ -89,6 +90,26 @@ $env:SCENARIO=""; docker compose up -d simulator   # volta ao normal
 
 Fora do Docker: `python -m simulator --scenario overheat --scenario safety-breach`.
 
+## API
+
+Documentação interativa (Swagger): http://localhost:8000/docs
+
+| Rota | Retorna | Filtros |
+|---|---|---|
+| `GET /api/readings` | Histórico, da leitura mais recente para a mais antiga | `sensor`, `level`, `from`, `to`, `limit` (1–1000, padrão 100) |
+| `GET /api/readings/latest` | Última leitura de cada sensor | — |
+| `GET /api/alerts` | Leituras em ATENÇÃO ou CRÍTICO | `level` (`ATENCAO` ou `CRITICO`), `sensor`, `from`, `to`, `limit` |
+| `GET /api/sensors` | Catálogo de sensores com as regras de alerta | — |
+| `GET /api/health` | Estado da API e da conexão com o banco | — |
+
+- `from` e `to` usam ISO 8601 (`2026-12-05T14:00:00Z`); datas sem fuso horário são tratadas como UTC.
+- Parâmetros inválidos retornam 422. Com o MongoDB fora do ar, as rotas retornam 503 em ~2 s e a API continua no ar.
+
+```bash
+curl "http://localhost:8000/api/readings?sensor=S01&limit=10"
+curl "http://localhost:8000/api/alerts?level=CRITICO&from=2026-12-05T14:00:00Z"
+```
+
 ## Testes
 
 ```bash
@@ -116,6 +137,10 @@ cd ../simulator && pytest
 
 - Os níveis são enviados pela API sem acento (`ATENCAO`, `CRITICO`) para facilitar
   o uso em filtros de URL; o painel exibe os rótulos acentuados.
+- **Índices:** a coleção `readings` tem índices em `(sensor_id, timestamp)`,
+  `(level, timestamp)` e `timestamp`, um para cada forma de consulta da API. A rota
+  `/api/readings/latest` usa `$sort` + `$group`, que com o primeiro índice lê uma única
+  entrada por sensor em vez de percorrer o histórico.
 
 ## Limitações conhecidas
 
