@@ -1,0 +1,73 @@
+:root {
+  --bg: #0f1419;
+  --surface: #1a2129;
+  --border: #2c3640;
+  --text: #e6edf3;
+  --text-muted: #8b98a5;
+
+  --level-normal: #3fb950;
+  --level-warning: #d29922;
+  --level-critical: #f85149;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app__header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app__header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.app__subtitle {
+  color: var(--text-muted);
+}
+
+.app__content {
+  padding: 1.5rem;
+}
+
+.status-banner {
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+}
+
+.status-banner--warning {
+  background: var(--level-warning);
+  color: #1a1300;
+}
+
+.status-banner--critical {
+  background: var(--level-critical);
+  color: #fff;
+}
+
+.sensor-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
