@@ -25,6 +25,7 @@ class Sensor:
     unit: str
     min: float | None = None
     max: float | None = None
+    options: tuple[str, ...] = ()
 
 
 SENSORS: dict[str, Sensor] = {
@@ -33,7 +34,7 @@ SENSORS: dict[str, Sensor] = {
         Sensor("S01", "Temperatura", Kind.FLOAT, "°C", 20.0, 1000.0),
         Sensor("S02", "Pressão", Kind.FLOAT, "bar", 0.0, 250.0),
         Sensor("S03", "Vibração", Kind.FLOAT_LIST, "RMS"),
-        Sensor("S04", "Status da máquina", Kind.TEXT, "texto"),
+        Sensor("S04", "Status da máquina", Kind.TEXT, "texto", options=tuple(MachineStatus)),
         Sensor("S06", "Barreira de segurança", Kind.BOOLEAN, "bool"),
         Sensor("S09", "Rotação", Kind.INTEGER, "RPM", 0, 3600),
     ]
