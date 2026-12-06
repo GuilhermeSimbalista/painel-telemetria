@@ -146,6 +146,16 @@ cd ../simulator && pytest
 cd ../frontend && npm ci && npm run lint && npm run build
 ```
 
+### Integração contínua
+
+O workflow `.github/workflows/ci.yml` roda a cada push na `main` e na `develop` e em
+pull requests, em duas etapas:
+
+| Etapa | O que verifica |
+|---|---|
+| Testes | `pytest` do core, da API e do simulador |
+| Painel | `npm ci`, lint e build do frontend |
+
 ## Decisões
 
 - **Níveis de alerta:** o enunciado define um limite por sensor. Para ter os níveis
