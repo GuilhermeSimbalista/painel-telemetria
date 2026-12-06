@@ -1,0 +1,29 @@
+.history-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.limit-legend::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  margin-right: 6px;
+  border-top: 2px dashed;
+  vertical-align: middle;
+}
+
+.limit-legend--warn::before {
+  color: var(--level-warning);
+}
+
+.limit-legend--crit::before {
+  color: var(--level-critical);
+}
+
+@media (max-width: 760px) {
+  .history-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

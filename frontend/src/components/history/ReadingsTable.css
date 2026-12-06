@@ -1,0 +1,97 @@
+.readings__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 18px 14px;
+}
+
+.readings__filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.readings__filters select,
+.readings__filters input {
+  min-width: 150px;
+  height: 34px;
+  padding: 0 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.readings__filters select:hover,
+.readings__filters input:hover {
+  border-color: #474b53;
+}
+
+.readings__scroll {
+  max-height: 480px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+
+.readings__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.readings__table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-raised);
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0 18px;
+  height: 36px;
+  border-bottom: 1px solid var(--border);
+}
+
+.readings__table th button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.readings__table th button:hover,
+.readings__table th[aria-sort='ascending'] button,
+.readings__table th[aria-sort='descending'] button {
+  color: var(--text);
+}
+
+.readings__arrow {
+  display: inline-block;
+  width: 1em;
+  margin-left: 4px;
+}
+
+.readings__table td {
+  padding: 0 18px;
+  height: 38px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.readings__table tbody tr:hover {
+  background: var(--surface-raised);
+}
+
+.readings__empty {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.readings__empty--error {
+  color: var(--level-critical);
+}

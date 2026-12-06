@@ -1,0 +1,60 @@
+.share-bar {
+  display: grid;
+  gap: 8px;
+}
+
+.share-bar__title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.share-bar__title span {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.share-bar__stack {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.share-bar__stack span {
+  min-width: 0;
+}
+
+.share-bar__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.share-bar__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.share-bar__legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.share-bar__legend b {
+  color: var(--text);
+  font-weight: 500;
+}

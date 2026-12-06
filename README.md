@@ -29,7 +29,7 @@ frontend/    React (Vite + TypeScript): painel com componentes reutilizáveis
 
 | Arquivo | O que define |
 |---|---|
-| `telemetry_core/sensors.py` | Quais sensores existem (id, nome, tipo, unidade, faixa) |
+| `telemetry_core/sensors.py` | Quais sensores existem (id, nome, tipo, unidade, faixa e estados válidos) |
 | `telemetry_core/alerts.py` | Tabela `RULES` com as regras de alerta e a função `evaluate()` |
 | `telemetry_core/readings.py` | Formato do documento gravado no MongoDB (`make_reading()`) |
 
@@ -98,6 +98,7 @@ Documentação interativa (Swagger): http://localhost:8000/docs
 |---|---|---|
 | `GET /api/readings` | Histórico, da leitura mais recente para a mais antiga | `sensor`, `level`, `from`, `to`, `limit` (1–1000, padrão 100) |
 | `GET /api/readings/latest` | Última leitura de cada sensor | — |
+| `GET /api/readings/summary` | Leituras agrupadas em intervalos: média, máximo, pior nível e último valor de cada sensor | `minutes` (1–1440, padrão 15), `buckets` (10–500), `sensor` |
 | `GET /api/alerts` | Leituras em ATENÇÃO ou CRÍTICO | `level` (`ATENCAO` ou `CRITICO`), `sensor`, `from`, `to`, `limit` |
 | `GET /api/sensors` | Catálogo de sensores com as regras de alerta | — |
 | `GET /api/health` | Estado da API e da conexão com o banco | — |
@@ -108,7 +109,27 @@ Documentação interativa (Swagger): http://localhost:8000/docs
 ```bash
 curl "http://localhost:8000/api/readings?sensor=S01&limit=10"
 curl "http://localhost:8000/api/alerts?level=CRITICO&from=2026-12-05T14:00:00Z"
+curl "http://localhost:8000/api/readings/summary?minutes=60"
 ```
+
+## Painel
+
+Uma tela, atualizada a cada 3 s (TanStack Query), de cima para baixo:
+
+| Área | O que mostra |
+|---|---|
+| Faixa de alerta | O pior alerta ativo, desde quando e quantos há por nível |
+| Estados no período | Linha do tempo do nível de cada sensor (15 min, 1 h, 6 h ou 24 h) |
+| Cards | Um por sensor: valor, nível, desde quando, último alerta e minigráfico. Gauge em S01 e S02, barra de limites em S09, tempo em cada estado em S04 e faixa de níveis em S06 |
+| Gráficos | Histórico de cada grandeza numérica com as linhas de limite; a linha muda de cor ao cruzar os limites |
+| Leituras | Tabela com filtros (sensor, nível, período, quantidade) e ordenação por coluna |
+
+Os componentes ficam em `frontend/src/components` e recebem tudo por props. O visual
+de cada card sai do tipo do sensor no catálogo (`GET /api/sensors`): um sensor novo do
+tipo `float` com faixa ganha gauge sem mudar o frontend. Os gráficos usam ECharts.
+
+Se a API ou o banco caírem, um aviso aparece no topo e a tela mantém os últimos dados,
+informando até quando eles valem.
 
 ## Testes
 
@@ -119,6 +140,7 @@ pip install -e ./core -r api/requirements-dev.txt -r simulator/requirements-dev.
 pytest core
 cd api && pytest
 cd ../simulator && pytest
+cd ../frontend && npm ci && npm run lint && npm run build
 ```
 
 ## Decisões
@@ -141,6 +163,13 @@ cd ../simulator && pytest
   `(level, timestamp)` e `timestamp`, um para cada forma de consulta da API. A rota
   `/api/readings/latest` usa `$sort` + `$group`, que com o primeiro índice lê uma única
   entrada por sensor em vez de percorrer o histórico.
+- **Histórico agregado:** janelas longas (até 24 h) teriam dezenas de milhares de
+  leituras. A rota `/api/readings/summary` agrupa no MongoDB (`$dateTrunc` + `$group`)
+  e devolve no máximo ~300 pontos por sensor; o painel consulta janelas longas com
+  menos frequência.
+- **Visual do painel:** tema escuro pensado para sala de controle, cor forte só em
+  ATENÇÃO e CRÍTICO (no normal a tela fica neutra) e nível sempre com forma e texto,
+  não só cor. Fonte Archivo embutida no build.
 
 ## Limitações conhecidas
 

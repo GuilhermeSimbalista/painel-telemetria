@@ -1,0 +1,46 @@
+.timeline {
+  padding: 4px 18px 14px;
+}
+
+.timeline__row {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: center;
+  height: 24px;
+}
+
+.timeline__label {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline__label b {
+  color: var(--text-faint);
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+.timeline__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0 170px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .timeline__row {
+    grid-template-columns: 112px 1fr;
+  }
+
+  .timeline__axis {
+    margin-left: 112px;
+  }
+
+  .timeline__axis span:not(:first-child):not(:last-child) {
+    display: none;
+  }
+}
