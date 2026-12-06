@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { getHealth, getLatest, getReadings, getSensors, getSummary } from './client'
+import { getHealth, getLatest, getMe, getReadings, getSensors, getSummary } from './client'
 import type { Reading, ReadingFilters, Sensor, Summary } from './types'
 
 export const POLL_INTERVAL_MS = 3000
@@ -19,6 +19,12 @@ export const TIME_RANGES: TimeRange[] = [
   { minutes: 360, label: '6 h', buckets: 240, refreshMs: 30_000 },
   { minutes: 1440, label: '24 h', buckets: 288, refreshMs: 60_000 },
 ]
+
+export const ME_KEY = ['me']
+
+export function useMe() {
+  return useQuery({ queryKey: ME_KEY, queryFn: getMe, retry: false, staleTime: Infinity })
+}
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: getHealth, refetchInterval: POLL_INTERVAL_MS })

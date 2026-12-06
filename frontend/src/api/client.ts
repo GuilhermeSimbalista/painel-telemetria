@@ -1,4 +1,4 @@
-import type { Health, Reading, ReadingFilters, Sensor, Summary } from './types'
+import type { Health, Reading, ReadingFilters, Sensor, Summary, User } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -45,4 +45,26 @@ export async function getHealth(): Promise<Health> {
     /* API fora do ar */
   }
   return { api: 'unavailable', database: 'unknown' }
+}
+
+export async function login(username: string, password: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch('/api/auth/login', { method: 'POST', body: new URLSearchParams({ username, password }) })
+  } catch {
+    throw new ApiError(0, 'API indisponível. Tente novamente em instantes.')
+  }
+  if (response.status === 401) throw new ApiError(401, 'Usuário ou senha inválidos.')
+  if (!response.ok) throw new ApiError(response.status, `Erro ${response.status} ao entrar.`)
+}
+
+export const logout = () => fetch('/api/auth/logout', { method: 'POST' })
+
+export async function getMe(): Promise<User | null> {
+  try {
+    return await apiGet<User>('/api/auth/me')
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
+  }
 }
