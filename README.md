@@ -52,6 +52,8 @@ docker compose up --build
 | API (Swagger) | http://localhost:8000/docs |
 | MongoDB | localhost:27017 |
 
+Login do painel e da API: usuário **`operador`**, senha **`teste123`** (dá para trocar no `.env`).
+
 ## Simulador
 
 Grava uma leitura de cada sensor a cada 1,5 s (configurável entre 1 e 2 s), já com o
@@ -96,7 +98,8 @@ Fora do Docker: `python -m simulator --scenario overheat --scenario safety-breac
 
 ## API
 
-Documentação interativa (Swagger): http://localhost:8000/docs
+Documentação interativa (Swagger): http://localhost:8000/docs. Use o botão **Authorize** com
+`operador` / `teste123` para testar as rotas protegidas.
 
 | Rota | Retorna | Filtros |
 |---|---|---|
@@ -107,14 +110,21 @@ Documentação interativa (Swagger): http://localhost:8000/docs
 | `GET /api/alerts` | Leituras em ATENÇÃO ou CRÍTICO | `level` (`ATENCAO` ou `CRITICO`), `sensor`, `from`, `to`, `limit` |
 | `GET /api/sensors` | Catálogo de sensores com as regras de alerta | — |
 | `GET /api/health` | Estado da API e da conexão com o banco | — |
+| `POST /api/auth/login` | Token JWT (e o mesmo token num cookie para o painel) | formulário `username` e `password` |
+| `GET /api/auth/me` | Usuário logado | — |
+| `POST /api/auth/logout` | Apaga o cookie do token | — |
+
+Todas as rotas de dados exigem login; `/api/health` e `/api/auth/login` ficam abertas. Sem token
+ou com token vencido, a resposta é 401.
 
 - `from` e `to` usam ISO 8601 (`2026-12-05T14:00:00Z`); datas sem fuso horário são tratadas como UTC.
 - Parâmetros inválidos retornam 422. Com o MongoDB fora do ar, as rotas retornam 503 em ~2 s e a API continua no ar.
 
 ```bash
-curl "http://localhost:8000/api/readings?sensor=S01&limit=10"
-curl "http://localhost:8000/api/alerts?level=CRITICO&from=2026-12-05T14:00:00Z"
-curl "http://localhost:8000/api/readings/summary?minutes=60"
+TOKEN=$(curl -s -X POST http://localhost:8000/api/auth/login -d "username=operador&password=teste123"   | python -c "import json, sys; print(json.load(sys.stdin)['access_token'])")
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/readings?sensor=S01&limit=10"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/alerts?level=CRITICO&from=2026-12-05T14:00:00Z"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/readings/summary?minutes=60"
 ```
 
 ## Painel
@@ -190,6 +200,12 @@ pull requests, em duas etapas:
   1 s e só envia evento quando há leitura nova; entre eles, um ping mantém a conexão aberta.
   Push direto do banco (change streams) exigiria o MongoDB em replica set; com gravação a
   cada 1,5 s e poucos painéis abertos, uma consulta indexada por segundo é suficiente.
+- **Autenticação JWT:** um usuário de demonstração definido por variáveis de ambiente; a
+  senha só fica guardada como hash (argon2). O token vale 8 h (um turno). O painel recebe o
+  token num cookie httpOnly, porque o `EventSource` do SSE não envia cabeçalhos; `curl` e
+  Swagger usam o cabeçalho `Authorization: Bearer`. A API aceita os dois. A chave que
+  assina o token é gerada aleatoriamente quando a API inicia (nenhuma chave fica no
+  repositório); reiniciar a API invalida as sessões. Para mantê-las, defina `JWT_SECRET`.
 - **Visual do painel:** tema escuro pensado para sala de controle, cor forte só em
   ATENÇÃO e CRÍTICO (no normal a tela fica neutra) e nível sempre com forma e texto,
   não só cor. Fonte Archivo embutida no build.
