@@ -1,0 +1,33 @@
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.connection-status span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.connection-status .is-ok::before {
+  background: var(--level-normal);
+}
+
+.connection-status .is-down {
+  color: var(--level-critical);
+}
+
+.connection-status .is-down::before {
+  background: var(--level-critical);
+}
+
+.connection-status .connection-status__updated::before {
+  display: none;
+}

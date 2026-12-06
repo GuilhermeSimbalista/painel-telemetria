@@ -1,3 +1,5 @@
+import './StatusBanner.css'
+
 interface StatusBannerProps {
   tone: 'warning' | 'critical'
   message: string

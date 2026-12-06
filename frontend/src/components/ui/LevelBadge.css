@@ -1,0 +1,51 @@
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level-badge i {
+  width: 8px;
+  height: 8px;
+}
+
+.level-badge--normal {
+  color: var(--level-normal);
+}
+
+.level-badge--normal i {
+  border-radius: 50%;
+  background: var(--level-normal);
+}
+
+.level-badge--atencao {
+  color: var(--level-warning);
+}
+
+.level-badge--atencao i {
+  background: var(--level-warning);
+  transform: rotate(45deg) scale(0.85);
+}
+
+.level-badge--critico {
+  color: var(--level-critical);
+}
+
+.level-badge--critico i {
+  background: var(--level-critical);
+  border-radius: 2px;
+}
+
+.level-badge--info {
+  color: var(--text-faint);
+}
+
+.level-badge--info i {
+  border: 1.5px solid var(--text-faint);
+  border-radius: 50%;
+}

@@ -1,0 +1,12 @@
+.segment-bar {
+  position: relative;
+  border-radius: 3px;
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, #1a1c20 4px 8px);
+  overflow: hidden;
+}
+
+.segment-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
