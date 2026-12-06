@@ -32,6 +32,9 @@ services:
     environment:
       MONGO_URI: mongodb://mongo:27017
       MONGO_DB: ${MONGO_DB:-telemetry}
+      AUTH_USER: ${AUTH_USER:-operador}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-teste123}
+      JWT_SECRET: ${JWT_SECRET:-}
     ports:
       - "8000:8000"
     depends_on:

@@ -59,3 +59,7 @@ export interface Health {
   api: 'ok' | 'unavailable'
   database: 'ok' | 'unavailable' | 'unknown'
 }
+
+export interface User {
+  username: string
+}
