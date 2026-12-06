@@ -3,6 +3,7 @@ import { formatAgo } from '../../utils/format'
 import { displayLevel, type SensorPeriod } from '../../utils/sensors'
 import { LevelBadge } from '../ui/LevelBadge'
 import { BooleanReading } from './BooleanReading'
+import { CompactReading } from './CompactReading'
 import { MachineStatus } from './MachineStatus'
 import { NumericReading } from './NumericReading'
 import './SensorCard.css'
@@ -14,6 +15,7 @@ interface SensorCardProps {
   reading?: Reading
   period?: SensorPeriod
   now: number
+  compact?: boolean
 }
 
 export interface CardContentProps {
@@ -24,10 +26,12 @@ export interface CardContentProps {
 }
 
 /** Moldura comum a todos os sensores; o conteúdo depende do tipo do sensor no catálogo. */
-export function SensorCard({ sensor, reading, period, now }: SensorCardProps) {
+export function SensorCard({ sensor, reading, period, now, compact = false }: SensorCardProps) {
+  const variant = compact ? ' sensor-card--compact' : ''
+
   if (!reading) {
     return (
-      <article className="sensor-card sensor-card--empty">
+      <article className={`sensor-card sensor-card--empty${variant}`}>
         <CardHeader sensor={sensor} />
         <p className="sensor-card__meta">Aguardando a primeira leitura…</p>
       </article>
@@ -36,9 +40,13 @@ export function SensorCard({ sensor, reading, period, now }: SensorCardProps) {
 
   const readAt = Date.parse(reading.timestamp)
   return (
-    <article className={`sensor-card sensor-card--${reading.level.toLowerCase()}`}>
+    <article className={`sensor-card sensor-card--${reading.level.toLowerCase()}${variant}`}>
       <CardHeader sensor={sensor} reading={reading} />
-      <CardContent sensor={sensor} reading={reading} period={period} now={now} />
+      {compact ? (
+        <CompactReading sensor={sensor} reading={reading} period={period} now={now} />
+      ) : (
+        <CardContent sensor={sensor} reading={reading} period={period} now={now} />
+      )}
       {now - readAt > STALE_AFTER_MS && <p className="sensor-card__stale">Sem dados novos {formatAgo(readAt, now)}</p>}
     </article>
   )

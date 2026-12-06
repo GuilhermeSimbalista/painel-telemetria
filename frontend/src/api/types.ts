@@ -19,6 +19,7 @@ export interface Sensor {
   min: number | null
   max: number | null
   options: string[]
+  complementary: boolean
   rules: AlertRule[]
 }
 

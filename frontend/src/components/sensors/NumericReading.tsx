@@ -36,7 +36,7 @@ export function NumericReading({ sensor, reading, period, now }: CardContentProp
       {range && !showGauge && <LimitBar value={value} {...range} limits={limits} level={reading.level} />}
       {period && (
         <div className="sensor-card__footer sensor-card__footer--flush">
-          <Sparkline points={chartPoints} limits={limits} label={`Histórico de ${sensor.name}`} />
+          <Sparkline points={chartPoints} start={period.start} end={period.end} limits={limits} label={`Histórico de ${sensor.name}`} />
         </div>
       )}
     </>

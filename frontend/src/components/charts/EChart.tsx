@@ -26,10 +26,11 @@ export type ChartOption = echarts.EChartsCoreOption
 interface EChartProps {
   option: ChartOption
   height: number | string
+  group?: string
   label?: string
 }
 
-export function EChart({ option, height, label }: EChartProps) {
+export function EChart({ option, height, group, label }: EChartProps) {
   const container = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
 
@@ -46,7 +47,17 @@ export function EChart({ option, height, label }: EChartProps) {
   }, [])
 
   useEffect(() => {
-    chart.current?.setOption(option)
+    if (!chart.current || !group) return
+    chart.current.group = group
+    echarts.connect(group)
+  }, [group])
+
+  const seriesKey = useRef('')
+  useEffect(() => {
+    const names = (option.series as { name?: string }[] | undefined)?.map((s) => s.name).join('|') ?? ''
+    const changed = names !== seriesKey.current
+    seriesKey.current = names
+    chart.current?.setOption(option, changed ? { replaceMerge: ['series'] } : undefined)
   }, [option])
 
   return <div ref={container} style={{ height, width: '100%' }} role="img" aria-label={label} />

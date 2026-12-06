@@ -20,7 +20,10 @@ const HIDDEN = { show: false }
 export function Gauge({ value, min, max, limits, level, size = 132, label }: GaugeProps) {
   const option = useMemo(() => {
     const fraction = (limit?: number) => (limit === undefined ? 1 : (limit - min) / (max - min))
-    const zones: [number, string][] = [[fraction(limits.warn ?? limits.crit), COLORS.track]]
+    const zones: [number, string][] = []
+    if (limits.lowCrit !== undefined) zones.push([fraction(limits.lowCrit), COLORS.level.CRITICO])
+    if (limits.lowWarn !== undefined) zones.push([fraction(limits.lowWarn), COLORS.level.ATENCAO])
+    zones.push([fraction(limits.warn ?? limits.crit), COLORS.track])
     if (limits.warn !== undefined) zones.push([fraction(limits.crit), COLORS.level.ATENCAO])
     if (limits.crit !== undefined) zones.push([1, COLORS.level.CRITICO])
 

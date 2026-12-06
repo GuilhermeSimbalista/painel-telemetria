@@ -8,10 +8,12 @@ interface SensorHistoryChartProps {
   sensor: Sensor
   summary: Summary
   height: number
+  compact?: boolean
+  group?: string
 }
 
 /** Histórico de um sensor numérico; listas (vibração) mostram média e pico entre os eixos. */
-export function SensorHistoryChart({ sensor, summary, height }: SensorHistoryChartProps) {
+export function SensorHistoryChart({ sensor, summary, height, compact, group }: SensorHistoryChartProps) {
   const limits = useMemo(() => limitsOf(sensor), [sensor])
 
   const series = useMemo<ChartSeries[]>(() => {
@@ -35,6 +37,8 @@ export function SensorHistoryChart({ sensor, summary, height }: SensorHistoryCha
       height={height}
       limits={limits}
       formatValue={format}
+      compact={compact}
+      group={group}
       label={`Histórico de ${sensor.name}`}
     />
   )

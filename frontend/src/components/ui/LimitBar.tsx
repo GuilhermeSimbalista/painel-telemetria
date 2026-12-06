@@ -17,6 +17,8 @@ export function LimitBar({ value, min, max, limits, level }: LimitBarProps) {
       <span className="limit-bar__fill" style={{ width: percent(value) }} />
       {limits.warn !== undefined && <span className="limit-bar__mark limit-bar__mark--warn" style={{ left: percent(limits.warn) }} />}
       {limits.crit !== undefined && <span className="limit-bar__mark limit-bar__mark--crit" style={{ left: percent(limits.crit) }} />}
+      {limits.lowWarn !== undefined && <span className="limit-bar__mark limit-bar__mark--warn" style={{ left: percent(limits.lowWarn) }} />}
+      {limits.lowCrit !== undefined && <span className="limit-bar__mark limit-bar__mark--crit" style={{ left: percent(limits.lowCrit) }} />}
     </div>
   )
 }

@@ -20,16 +20,20 @@ export function stateColor(sensor: Sensor, value: string | boolean): string {
 export interface Limits {
   warn?: number
   crit?: number
+  lowWarn?: number
+  lowCrit?: number
 }
 
-/** Limites numéricos "maior que" das regras do catálogo. */
 export function limitsOf(sensor: Sensor): Limits {
   const limits: Limits = {}
   for (const rule of sensor.rules) {
-    if ((rule.op === '>' || rule.op === '>=') && typeof rule.value === 'number') {
-      if (rule.level === 'ATENCAO') limits.warn = rule.value
-      if (rule.level === 'CRITICO') limits.crit = rule.value
-    }
+    if (typeof rule.value !== 'number') continue
+    const above = rule.op === '>' || rule.op === '>='
+    const below = rule.op === '<' || rule.op === '<='
+    if (above && rule.level === 'ATENCAO') limits.warn = rule.value
+    if (above && rule.level === 'CRITICO') limits.crit = rule.value
+    if (below && rule.level === 'ATENCAO') limits.lowWarn = rule.value
+    if (below && rule.level === 'CRITICO') limits.lowCrit = rule.value
   }
   return limits
 }
