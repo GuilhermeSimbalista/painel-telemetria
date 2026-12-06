@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pymongo.errors import ServerSelectionTimeoutError
 
+from app.auth import current_user
 from app.db import get_database
 from app.main import app
 
@@ -61,4 +62,11 @@ def database():
 
 @pytest.fixture
 def client(database) -> TestClient:
+    """Cliente já logado: os testes de dados não precisam passar pelo login."""
+    app.dependency_overrides[current_user] = lambda: "operador"
+    return TestClient(app)
+
+
+@pytest.fixture
+def anonymous_client(database) -> TestClient:
     return TestClient(app)
