@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { getHealth, getLatest, getReadings, getSensors, getSummary } from './client'
 import type { Reading, ReadingFilters, Sensor, Summary } from './types'
@@ -28,8 +28,38 @@ export function useSensors() {
   return useQuery({ queryKey: ['sensors'], queryFn: getSensors, staleTime: Infinity })
 }
 
-export function useLatest() {
-  return useQuery({ queryKey: ['latest'], queryFn: getLatest, refetchInterval: POLL_INTERVAL_MS })
+export function useLatest(live: boolean) {
+  return useQuery({ queryKey: ['latest'], queryFn: getLatest, refetchInterval: live ? false : POLL_INTERVAL_MS })
+}
+
+export function useLiveReadings(): boolean {
+  const queryClient = useQueryClient()
+  const [live, setLive] = useState(false)
+
+  useEffect(() => {
+    let source: EventSource
+    let retry: ReturnType<typeof setTimeout>
+
+    const connect = () => {
+      source = new EventSource('/api/stream')
+      source.addEventListener('readings', (event) => {
+        queryClient.setQueryData(['latest'], JSON.parse(event.data))
+        setLive(true)
+      })
+      source.onerror = () => {
+        setLive(false)
+        if (source.readyState === EventSource.CLOSED) retry = setTimeout(connect, POLL_INTERVAL_MS)
+      }
+    }
+
+    connect()
+    return () => {
+      clearTimeout(retry)
+      source.close()
+    }
+  }, [queryClient])
+
+  return live
 }
 
 export function useSummary(range: TimeRange) {
@@ -70,7 +100,8 @@ export interface DashboardData {
 /** Catálogo, última leitura de cada sensor e histórico agregado da janela escolhida. */
 export function useDashboardData(range: TimeRange): DashboardData {
   const sensors = useSensors()
-  const latest = useLatest()
+  const live = useLiveReadings()
+  const latest = useLatest(live)
   const summary = useSummary(range)
   const latestById = useMemo(() => new Map((latest.data ?? []).map((r) => [r.sensor_id, r])), [latest.data])
 

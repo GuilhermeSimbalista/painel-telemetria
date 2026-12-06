@@ -27,7 +27,3 @@
 .connection-status .is-down::before {
   background: var(--level-critical);
 }
-
-.connection-status .connection-status__updated::before {
-  display: none;
-}
