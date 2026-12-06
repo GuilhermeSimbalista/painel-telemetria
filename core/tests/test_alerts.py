@@ -20,6 +20,10 @@ from telemetry_core import RULES, SENSORS, Level, MachineStatus, evaluate
         ("S09", 1500, Level.NORMAL),
         ("S09", 3300, Level.ATENCAO),
         ("S09", 3500, Level.CRITICO),
+        ("S10", 30.0, Level.NORMAL),
+        ("S10", 20.0, Level.ATENCAO),
+        ("S10", 14.9, Level.CRITICO),
+        ("S10", 15.0, Level.ATENCAO),
         ("S03", [0.12, 0.45, 0.08], Level.NORMAL),
     ],
 )

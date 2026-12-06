@@ -64,6 +64,10 @@ nível de alerta calculado pelo `core`.
 | Correlação | Rotação → temperatura → pressão; rotação → vibração. FALHA e MANUTENÇÃO zeram a rotação |
 | Intertravamento | Barreira de segurança desligada impede a máquina de operar |
 | Superaquecimento | Temperatura acima de 850 °C aumenta a chance de FALHA |
+| Produção (S05) | O contador de peças sobe enquanto a máquina opera; quanto maior a rotação, mais peças |
+| Consumo (S07) | Segue a rotação: ~96 kW a 2.400 RPM e ~12 kW com a máquina parada |
+| Umidade (S08) | Variação lenta em torno de 55 % |
+| Nível (S10) | O reservatório esvazia com a máquina operando e é reabastecido ao ficar abaixo de 10 % |
 | Queda do banco | Registra o erro no log, continua gerando e reconecta sozinho |
 
 ### Forçar cenários
@@ -122,8 +126,8 @@ Uma tela, de cima para baixo. As últimas leituras chegam em tempo real por SSE;
 |---|---|
 | Faixa de alerta | O pior alerta ativo, desde quando e quantos há por nível |
 | Estados no período | Linha do tempo do nível de cada sensor (15 min, 1 h, 6 h ou 24 h) |
-| Cards | Um por sensor: valor, nível, desde quando, último alerta e minigráfico. Gauge em S01 e S02, barra de limites em S09, tempo em cada estado em S04 e faixa de níveis em S06 |
-| Gráficos | Histórico de cada grandeza numérica com as linhas de limite; a linha muda de cor ao cruzar os limites |
+| Cards | Sensores principais em cards grandes: valor, nível, desde quando, último alerta e minigráfico. Gauge em S01 e S02, barra de limites em S09 e tempo em cada estado em S04 e S06. Os opcionais (S05, S07, S08, S10) ficam numa faixa compacta |
+| Histórico | Aba "Todos" com os gráficos lado a lado (o mouse mostra o mesmo instante em todos) e uma aba por grandeza com o gráfico grande, as linhas de limite e zoom |
 | Leituras | Tabela com filtros (sensor, nível, período, quantidade) e ordenação por coluna |
 
 Os componentes ficam em `frontend/src/components` e recebem tudo por props. O visual
@@ -159,7 +163,7 @@ pull requests, em duas etapas:
 ## Decisões
 
 - **Níveis de alerta:** o enunciado define um limite por sensor. Para ter os níveis
-  ATENÇÃO e CRÍTICO foi adicionado um limite de atenção abaixo de cada limite original:
+  ATENÇÃO e CRÍTICO foi adicionado um limite de atenção antes de cada limite original:
 
   | Sensor | ATENÇÃO | CRÍTICO |
   |---|---|---|
@@ -168,7 +172,8 @@ pull requests, em duas etapas:
   | S04 Status | MANUTENÇÃO | FALHA |
   | S06 Barreira | — | desligada (false) |
   | S09 Rotação | > 3200 RPM | > 3400 RPM |
-  | S03 Vibração | informativo, sem alerta | — |
+  | S10 Nível do reservatório | < 25 % | < 15 % |
+  | S03, S05, S07 e S08 | informativos, sem alerta | — |
 
 - Os níveis são enviados pela API sem acento (`ATENCAO`, `CRITICO`) para facilitar
   o uso em filtros de URL; o painel exibe os rótulos acentuados.

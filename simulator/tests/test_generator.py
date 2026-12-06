@@ -12,7 +12,7 @@ def run(steps: int, scenarios: list[str] | None = None, seed: int = 42) -> list[
     return [{r["sensor_id"]: r for r in simulator.step()} for _ in range(steps)]
 
 
-def test_each_step_reads_all_six_sensors():
+def test_each_step_reads_all_sensors():
     step = run(1)[0]
     assert set(step) == set(SENSORS)
     assert isinstance(step["S03"]["value"], list) and len(step["S03"]["value"]) == 3
@@ -22,7 +22,7 @@ def test_each_step_reads_all_six_sensors():
 
 def test_values_stay_inside_sensor_ranges():
     for step in run(2000):
-        for sensor_id in ("S01", "S02", "S09"):
+        for sensor_id in ("S01", "S02", "S07", "S08", "S09", "S10"):
             sensor = SENSORS[sensor_id]
             assert sensor.min <= step[sensor_id]["value"] <= sensor.max
 
@@ -62,3 +62,15 @@ def test_safety_breach_turns_barrier_off_and_stops_machine():
     assert last["S06"]["value"] is False
     assert last["S06"]["level"] == "CRITICO"
     assert last["S04"]["value"] != Status.OPERANDO
+
+
+def test_piece_counter_never_decreases():
+    counts = [step["S05"]["value"] for step in run(2000)]
+    assert all(b >= a for a, b in zip(counts, counts[1:]))
+
+
+def test_low_level_raises_critical_alert():
+    simulator = Simulator(rng=random.Random(1))
+    simulator.level = 12.0
+    reading = {r["sensor_id"]: r for r in simulator.step()}["S10"]
+    assert reading["level"] == "CRITICO"
