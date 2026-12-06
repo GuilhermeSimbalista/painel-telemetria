@@ -23,7 +23,7 @@ export default function App() {
         <h1>Painel de Telemetria</h1>
         <span className="app__subtitle">Linha de produção</span>
         <div className="app__tools">
-          <ConnectionStatus updatedAt={updatedAt} now={now} />
+          <ConnectionStatus />
         </div>
       </header>
 
