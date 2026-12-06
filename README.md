@@ -99,6 +99,7 @@ Documentação interativa (Swagger): http://localhost:8000/docs
 | `GET /api/readings` | Histórico, da leitura mais recente para a mais antiga | `sensor`, `level`, `from`, `to`, `limit` (1–1000, padrão 100) |
 | `GET /api/readings/latest` | Última leitura de cada sensor | — |
 | `GET /api/readings/summary` | Leituras agrupadas em intervalos: média, máximo, pior nível e último valor de cada sensor | `minutes` (1–1440, padrão 15), `buckets` (10–500), `sensor` |
+| `GET /api/stream` | Última leitura de cada sensor em tempo real (Server-Sent Events, evento `readings`) | — |
 | `GET /api/alerts` | Leituras em ATENÇÃO ou CRÍTICO | `level` (`ATENCAO` ou `CRITICO`), `sensor`, `from`, `to`, `limit` |
 | `GET /api/sensors` | Catálogo de sensores com as regras de alerta | — |
 | `GET /api/health` | Estado da API e da conexão com o banco | — |
@@ -114,7 +115,8 @@ curl "http://localhost:8000/api/readings/summary?minutes=60"
 
 ## Painel
 
-Uma tela, atualizada a cada 3 s (TanStack Query), de cima para baixo:
+Uma tela, de cima para baixo. As últimas leituras chegam em tempo real por SSE; o histórico
+é atualizado a cada 3 s (TanStack Query):
 
 | Área | O que mostra |
 |---|---|
@@ -128,6 +130,7 @@ Os componentes ficam em `frontend/src/components` e recebem tudo por props. O vi
 de cada card sai do tipo do sensor no catálogo (`GET /api/sensors`): um sensor novo do
 tipo `float` com faixa ganha gauge sem mudar o frontend. Os gráficos usam ECharts.
 
+Se o stream cair, o painel volta a consultar a cada 3 s e reconecta sozinho quando a API voltar.
 Se a API ou o banco caírem, um aviso aparece no topo e a tela mantém os últimos dados,
 informando até quando eles valem.
 
@@ -167,6 +170,11 @@ cd ../frontend && npm ci && npm run lint && npm run build
   leituras. A rota `/api/readings/summary` agrupa no MongoDB (`$dateTrunc` + `$group`)
   e devolve no máximo ~300 pontos por sensor; o painel consulta janelas longas com
   menos frequência.
+- **Tempo real com SSE:** o painel só recebe dados, então SSE (HTTP comum, reconexão nativa
+  do navegador) resolve com menos peças que WebSocket. A API consulta a última leitura a cada
+  1 s e só envia evento quando há leitura nova; entre eles, um ping mantém a conexão aberta.
+  Push direto do banco (change streams) exigiria o MongoDB em replica set; com gravação a
+  cada 1,5 s e poucos painéis abertos, uma consulta indexada por segundo é suficiente.
 - **Visual do painel:** tema escuro pensado para sala de controle, cor forte só em
   ATENÇÃO e CRÍTICO (no normal a tela fica neutra) e nível sempre com forma e texto,
   não só cor. Fonte Archivo embutida no build.
