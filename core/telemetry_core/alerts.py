@@ -52,7 +52,9 @@ RULES: list[Rule] = [
     # S09 Rotação
     Rule("S09", ">", 3200, Level.ATENCAO, "Rotação elevada (> 3200 RPM)"),
     Rule("S09", ">", 3400, Level.CRITICO, "Rotação crítica (> 3400 RPM)"),
-    # S03 Vibração é apenas informativo: sem regras.
+    # S10 Nível do reservatório
+    Rule("S10", "<", 25.0, Level.ATENCAO, "Nível baixo (< 25 %)"),
+    Rule("S10", "<", 15.0, Level.CRITICO, "Nível crítico (< 15 %)"),
 ]
 
 
