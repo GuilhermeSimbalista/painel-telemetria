@@ -1,0 +1,133 @@
+.sensor-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: background-color 0.3s ease-out, border-color 0.3s ease-out;
+}
+
+.sensor-card--atencao {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.sensor-card--critico {
+  background: var(--critical-bg);
+  border-color: var(--critical-border);
+}
+
+.sensor-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sensor-card__header h3 {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sensor-card__id {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.sensor-card__header .level-badge {
+  margin-left: auto;
+}
+
+.sensor-card__body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sensor-card__reading {
+  min-width: 0;
+}
+
+.sensor-card__value {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.sensor-card__value small {
+  margin-left: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.sensor-card__meta {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sensor-card__meta--faint {
+  margin-top: 1px;
+  color: var(--text-faint);
+}
+
+.sensor-card__stale {
+  font-size: 12px;
+  color: var(--level-warning);
+}
+
+.sensor-card--empty {
+  opacity: 0.7;
+}
+
+.sensor-card__footer {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.sensor-card__footer--share {
+  margin-top: 0;
+}
+
+.sensor-card__footer--flush {
+  margin: auto -16px -16px;
+}
+
+/* Variação compacta (sensores complementares) */
+.sensor-card--compact {
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.sensor-card--compact .sensor-card__value {
+  font-size: 24px;
+}
+
+.sensor-card__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sensor-card__row .sensor-card__meta {
+  margin-top: 0;
+  text-align: right;
+}
+
+.sensor-card__mini-chart {
+  margin: 0 -4px;
+}

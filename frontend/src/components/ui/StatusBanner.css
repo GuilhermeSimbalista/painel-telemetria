@@ -1,0 +1,20 @@
+.status-banner {
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+  margin-bottom: var(--gap);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.status-banner--warning {
+  background: var(--level-warning);
+  color: #1d1400;
+}
+
+.status-banner--critical {
+  background: var(--level-critical);
+  color: #fff;
+}

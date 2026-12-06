@@ -1,12 +1,13 @@
 from contextlib import asynccontextmanager
 import logging
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 
 from . import db
-from .routes import health, sensors
+from .auth import current_user
+from .routes import alerts, auth, health, readings, sensors, stream
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("api")
@@ -36,5 +37,10 @@ async def database_unavailable(_: Request, exc: PyMongoError) -> JSONResponse:
     )
 
 
+protected = [Depends(current_user)]
 app.include_router(health.router, prefix="/api")
-app.include_router(sensors.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+app.include_router(sensors.router, prefix="/api", dependencies=protected)
+app.include_router(readings.router, prefix="/api", dependencies=protected)
+app.include_router(alerts.router, prefix="/api", dependencies=protected)
+app.include_router(stream.router, prefix="/api", dependencies=protected)

@@ -1,0 +1,23 @@
+.machine-status {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.machine-status__headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.machine-status__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.machine-status__bottom {
+  padding-top: 12px;
+}

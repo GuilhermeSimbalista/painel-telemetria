@@ -1,0 +1,38 @@
+.limit-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.limit-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: #c9ccd1;
+  transition: width 0.4s ease-out;
+}
+
+.limit-bar--atencao .limit-bar__fill {
+  background: var(--level-warning);
+}
+
+.limit-bar--critico .limit-bar__fill {
+  background: var(--level-critical);
+}
+
+.limit-bar__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+}
+
+.limit-bar__mark--warn {
+  background: var(--level-warning);
+}
+
+.limit-bar__mark--crit {
+  background: var(--level-critical);
+}
