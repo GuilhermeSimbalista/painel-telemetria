@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 
 from . import db
-from .routes import alerts, health, readings, sensors
+from .routes import alerts, health, readings, sensors, stream
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("api")
@@ -40,3 +40,4 @@ app.include_router(health.router, prefix="/api")
 app.include_router(sensors.router, prefix="/api")
 app.include_router(readings.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
+app.include_router(stream.router, prefix="/api")
